@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- SEO / Social -->
+  <title>Real vs Fake — Image Detection Game</title>
+  <meta name="description"
+        content="Can you tell the difference between real CIFAR-10 images and AI-generated fakes? Play the WGAN detection game." />
+
+  <!-- Fonts (Syne + DM Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+        rel="stylesheet" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════════ -->
+  <header class="site-header">
+    <div class="badge">WGAN · CIFAR-10 · AI Game</div>
+    <h1>Real <span>vs</span> Fake</h1>
+    <p>Can you outsmart a Wasserstein GAN?<br>
+       One image per round — trust nothing.</p>
+  </header>
+
+  <!-- ══════════════════════════════════════════
+       SCOREBOARD
+  ══════════════════════════════════════════ -->
+  <div class="scoreboard" role="status" aria-live="polite">
+
+    <!-- Score pill -->
+    <div class="score-pill">
+      <span class="pill-icon" aria-hidden="true">🎯</span>
+      <div>
+        <div class="pill-label">Score</div>
+        <div class="pill-value" id="score-display">0 / 0</div>
+      </div>
+    </div>
+
+    <!-- Accuracy pill -->
+    <div class="score-pill">
+      <span class="pill-icon" aria-hidden="true">📈</span>
+      <div>
+        <div class="pill-label">Accuracy</div>
+        <div class="pill-value" id="accuracy-display">—</div>
+      </div>
+    </div>
+
+  </div><!-- /scoreboard -->
+
+  <!-- ══════════════════════════════════════════
+       PROGRESS BAR
+  ══════════════════════════════════════════ -->
+  <div class="progress-wrap" role="progressbar"
+       aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+    <div class="progress-meta">
+      <span id="progress-text">Round 1 of 10</span>
+      <span>Progress</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       GAME CARD
+  ══════════════════════════════════════════ -->
+  <main id="game-card" class="game-card" role="main">
+
+    <!-- Image Display -->
+    <div class="img-container" aria-label="Image to classify">
+
+      <!-- Loading spinner -->
+      <div class="loader" id="loader" aria-hidden="true">
+        <div class="spinner"></div>
+        <span class="loader-text">Loading image…</span>
+      </div>
+
+      <!-- The actual image -->
+      <img id="game-image"
+           src=""
+           alt="An image — decide if it's real or AI-generated"
+           draggable="false" />
+
+    </div><!-- /img-container -->
+
+    <!-- Question -->
+    <p class="question-text">Is this image real or AI-generated?</p>
+
+    <!-- Answer Buttons -->
+    <div class="btn-group" role="group" aria-label="Your answer">
+      <button class="btn btn-real" id="btn-real"
+              aria-label="This image is real (keyboard: R)">
+        📷 Real
+      </button>
+      <button class="btn btn-fake" id="btn-fake"
+              aria-label="This image is fake (keyboard: F)">
+        🤖 Fake
+      </button>
+    </div>
+
+    <!-- Feedback Banner -->
+    <div class="feedback" id="feedback" role="alert" aria-live="assertive">
+      <span class="feedback-icon" id="feedback-icon" aria-hidden="true"></span>
+      <div class="feedback-text">
+        <strong id="feedback-title"></strong>
+        <span id="feedback-detail"></span>
+      </div>
+    </div>
+
+    <!-- Next Round Button -->
+    <button class="btn-next" id="btn-next"
+            aria-label="Go to next round (keyboard: Enter or →)">
+      Next Image →
+    </button>
+
+    <!-- Keyboard hint -->
+    <p style="font-size:11px; color: var(--text-muted); letter-spacing:0.04em;">
+      ⌨️ Press <kbd style="background:#f0e9ff;padding:1px 5px;border-radius:4px;font-size:10px;">R</kbd>
+         Real &nbsp;·&nbsp;
+         <kbd style="background:#f0e9ff;padding:1px 5px;border-radius:4px;font-size:10px;">F</kbd>
+         Fake &nbsp;·&nbsp;
+         <kbd style="background:#f0e9ff;padding:1px 5px;border-radius:4px;font-size:10px;">Enter</kbd>
+         Next
+    </p>
+
+  </main><!-- /game-card -->
+
+  <!-- ══════════════════════════════════════════
+       RESULTS SCREEN  (hidden until game ends)
+  ══════════════════════════════════════════ -->
+  <section class="results-screen" id="results-screen" aria-live="polite">
+
+    <div class="result-emoji" id="result-emoji">🏆</div>
+    <h2 class="result-title" id="result-title">Game Over!</h2>
+
+    <div class="result-score" id="result-score">— / —</div>
+    <p class="result-subtitle" id="result-subtitle"></p>
+
+    <!-- Accuracy bar -->
+    <div class="result-bar-wrap">
+      <div style="display:flex;justify-content:space-between;font-size:12px;
+                  color:var(--text-muted);text-transform:uppercase;
+                  letter-spacing:0.04em;margin-bottom:8px;">
+        <span>Your Accuracy</span>
+        <span id="result-subtitle-bar"></span>
+      </div>
+      <div class="result-bar-track">
+        <div class="result-bar-fill" id="result-bar-fill"></div>
+      </div>
+    </div>
+
+    <p class="result-message" id="result-message"></p>
+
+    <!-- About the model section -->
+    <div style="width:100%;background:var(--accent-light);border-radius:14px;
+                padding:16px 18px;text-align:left;">
+      <p style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;
+                color:var(--accent);margin-bottom:6px;">🧠 About the WGAN</p>
+      <p style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
+        The fake images were generated by a <strong>Wasserstein GAN</strong> trained on CIFAR-10.
+        The model uses a 128-dimensional latent space and produces 32×32 images.
+        WGAN training is more stable than standard GANs thanks to the Wasserstein distance loss.
+      </p>
+    </div>
+
+    <button class="btn-restart" id="btn-restart">
+      🔁 Play Again
+    </button>
+
+  </section><!-- /results-screen -->
+
+  <!-- ══════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════ -->
+  <footer class="site-footer">
+    Built with PyTorch WGAN + Vanilla JS ·
+    <a href="https://github.com/your-username/real-vs-fake-image-game"
+       target="_blank" rel="noopener">View on GitHub</a>
+  </footer>
+
+  <!-- JavaScript -->
+  <script src="script.js"></script>
+
+</body>
+</html>
