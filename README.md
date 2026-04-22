@@ -142,7 +142,14 @@ for i, (img, _) in enumerate(dataset):
 
 ## 📸 Screenshots
 
-> *(Add your screenshots here once the game is running)*
+> <img width="609" height="778" alt="image" src="https://github.com/user-attachments/assets/5127e9e3-aafc-4b4d-9e3c-78e74d63d8da" />
+> <img width="575" height="751" alt="image" src="https://github.com/user-attachments/assets/5402663d-9cbb-40e1-92f7-360d927e0f51" />
+> <img width="609" height="763" alt="image" src="https://github.com/user-attachments/assets/8b88ca8e-eb3e-4641-8c14-307d04d93db8" />
+> <img width="609" height="754" alt="image" src="https://github.com/user-attachments/assets/b5eb1dd2-bae7-470b-ba3a-744fcbad901d" />
+> <img width="621" height="866" alt="image" src="https://github.com/user-attachments/assets/ef9a2bb3-e32b-48ce-80e0-0ba8f14a6f39" />
+
+
+
 
 | Game Screen | Correct Answer | Wrong Answer |
 |---|---|---|
